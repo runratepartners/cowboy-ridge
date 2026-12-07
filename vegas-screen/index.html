@@ -33,14 +33,53 @@ html,body{margin:0;height:100%;background:#0d1a0b}
 </div></div>
 <script>if(/[?&]v=2/.test(location.search))document.getElementById('s').classList.add('v2')</script>
 <button class="save" id="save" data-html2canvas-ignore>Save to Photos</button>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src;});}
+function rr(x,c,y,w,h,r){x.beginPath();x.moveTo(c+r,y);x.arcTo(c+w,y,c+w,y+h,r);x.arcTo(c+w,y+h,c,y+h,r);x.arcTo(c,y+h,c,y,r);x.arcTo(c,y,c+w,y,r);x.closePath();}
+function wrap(x,t,maxW){const w=t.split(' ');const L=[];let cur='';for(const s of w){const n=cur?cur+' '+s:s;if(x.measureText(n).width>maxW&&cur){L.push(cur);cur=s;}else cur=n;}L.push(cur);return L;}
 async function makePng(){
-  const phone=window.innerWidth<600;
-  const W=phone?window.innerWidth:393, H=phone?window.innerHeight:852;
-  const scale=phone?Math.min(window.devicePixelRatio||3,3):3;
-  const c=await html2canvas(document.getElementById('s'),{useCORS:true,backgroundColor:'#0d1a0b',scale,width:W,height:H,windowWidth:W,windowHeight:H,x:0,y:0,scrollX:0,scrollY:0});
-  return new Promise(r=>c.toBlob(r,'image/png'));
+  const S=3,W=393*S,H=852*S;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const bgUrl=getComputedStyle(document.querySelector('.bg')).backgroundImage.slice(5,-2);
+  const [bg,logo]=await Promise.all([loadImg(bgUrl),loadImg(document.querySelector('.logo img').src)]);
+  x.fillStyle='#0d1a0b';x.fillRect(0,0,W,H);
+  const k=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,(W-bg.width*k)/2,(H-bg.height*k)/2,bg.width*k,bg.height*k);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(8,14,7,0)');g.addColorStop(.3,'rgba(8,14,7,.05)');g.addColorStop(.48,'rgba(8,14,7,.62)');g.addColorStop(1,'rgba(8,14,7,.86)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
+  const cx=W/2, maxW=331*S;
+  // measure bottom-up
+  const qrW=181*S, pad=14*S, qrBox=qrW;
+  x.font=`800 ${29*S}px ${F}`;const lines=wrap(x,document.querySelector('.line').textContent.trim(),maxW);const lh=29*1.12*S;
+  const subT=document.querySelector('.sub').textContent.trim();
+  const lw=212*S, lhgt=lw*logo.height/logo.width;
+  let y=H-60*S;               // bottom padding
+  const kickY=y; y-=20*S+16*S;  // kick text + gap
+  const qrY=y-qrBox; y=qrY-24*S; // qr + gap
+  const subY=y; y-=22*S+10*S;
+  const lineTop=y-lines.length*lh; y=lineTop-29*S;
+  const logoY=y-lhgt;
+  // logo card
+  x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30*S;x.shadowOffsetY=10*S;x.fillStyle='#fff';rr(x,cx-lw/2,logoY,lw,lhgt,20*S);x.fill();x.restore();
+  x.save();rr(x,cx-lw/2,logoY,lw,lhgt,20*S);x.clip();x.drawImage(logo,cx-lw/2,logoY,lw,lhgt);x.restore();
+  // headline
+  x.textAlign='center';x.textBaseline='top';x.fillStyle='#fff';x.font=`800 ${29*S}px ${F}`;x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=16*S;x.shadowOffsetY=2*S;
+  lines.forEach((l,i)=>x.fillText(l,cx,lineTop+i*lh));
+  x.font=`600 ${18*S}px ${F}`;x.shadowBlur=10*S;x.shadowOffsetY=S;x.textBaseline='bottom';x.fillText(subT,cx,subY);
+  x.shadowColor='transparent';
+  // qr card with copper ring
+  const qx=cx-qrBox/2;
+  x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=36*S;x.shadowOffsetY=14*S;x.fillStyle='#8b5c29';rr(x,qx-3*S,qrY-3*S,qrBox+6*S,qrBox+6*S,25*S);x.fill();x.restore();
+  x.fillStyle='#fff';rr(x,qx,qrY,qrBox,qrBox,22*S);x.fill();
+  const svg=document.querySelector('.qr svg');const vb=svg.getAttribute('viewBox').split(/\s+/).map(Number);const n=vb[2];
+  const inner=qrBox-2*pad, m=inner/n;
+  x.fillStyle='#142510';
+  const d=svg.querySelector('path').getAttribute('d');const re=/M(\d+) (\d+)h(\d+)/g;let r;
+  while((r=re.exec(d))){x.fillRect(qx+pad+(+r[1]+1)*m,qrY+pad+(+r[2]+1)*m,(+r[3])*m+0.5,m+0.5);}
+  // kick
+  x.fillStyle='#f0d9a8';x.font=`800 ${16*S}px ${F}`;x.textBaseline='bottom';
+  if('letterSpacing' in x){x.letterSpacing=`${0.16*16*S}px`;}
+  x.fillText('SCAN TO SEE',cx,kickY);
+  return new Promise(ok=>cv.toBlob(ok,'image/png'));
 }
 window.makePng=makePng;
 document.getElementById('save').onclick=async e=>{
