@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cowboy Ridge HQ | Pricing Calculator</title>
+<style>
+:root{--forest:#142510;--olive:#686f3b;--copper:#8b5c29;--tan:#d2b289;--char:#2e2f2c;--cream:#f7f3ec;--paper:#fffdf9;--line:#e5ddcf;--muted:#5f5a50;--good:#2f6b2a;--bad:#a2381f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--char);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{background:var(--forest);color:var(--paper);padding:18px 16px 0}
+.top{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.top img{height:54px;width:auto}
+.top h1{font-family:Georgia,serif;font-size:22px;margin:0;font-weight:700}
+.top p{margin:2px 0 0;color:var(--tan);font-size:14px}
+nav{max-width:880px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{flex:0 0 auto;border:0;background:transparent;color:var(--tan);padding:10px 14px;font:inherit;font-weight:600;border-radius:10px 10px 0 0;cursor:pointer}
+nav button.on{background:var(--cream);color:var(--forest)}
+main{max-width:880px;margin:0 auto;padding:18px 14px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-family:Georgia,serif;color:var(--forest);font-size:22px;margin:4px 0 6px}
+h3{margin:0 0 10px;font-size:16px;color:var(--copper);text-transform:uppercase;letter-spacing:.04em}
+.lead{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:600}
+input,select{width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:17px;background:#fff;color:var(--char)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--cream);border-radius:12px;padding:12px}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-family:Georgia,serif;font-size:28px;color:var(--forest);font-weight:700;line-height:1.15}
+.stat .s{font-size:13px;color:var(--muted)}
+.stat.hero{background:var(--forest)}.stat.hero .k,.stat.hero .s{color:var(--tan)}.stat.hero .v{color:var(--paper)}
+.say{border-left:4px solid var(--copper);background:#fbf6ee;padding:10px 12px;border-radius:0 10px 10px 0;margin-top:12px}
+.say b{color:var(--copper)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+td.n,th.n{text-align:right}
+.pos{color:var(--good);font-weight:700}.neg{color:var(--bad);font-weight:700}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.pill{display:inline-block;background:var(--tan);color:var(--forest);font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.soon li{margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="../site/img/logo-white.webp" alt="Cowboy Ridge Landscape">
+    <div><h1>Cowboy Ridge HQ</h1><p>Price it right before you quote it. Built on your numbers.</p></div>
+  </div>
+  <nav id="tabs">
+    <button data-t="hour" class="on">Your hour</button>
+    <button data-t="job">Price a job</button>
+    <button data-t="snow">Snow: houses</button>
+    <button data-t="hoa">Snow: HOA</button>
+    <button data-t="kpi">KPIs</button>
+  </nav>
+</header>
+<main>
+
+<!-- YOUR HOUR -->
+<section id="hour" class="on">
+  <h2>What an hour really costs you</h2>
+  <p class="lead">Every price starts here. Change any number and every tab updates.</p>
+  <div class="card"><h3>Your numbers</h3>
+    <div class="grid">
+      <label>Overhead per year ($)<input id="overhead" type="number" value="15000"></label>
+      <label>Hours you bill per year<input id="billhrs" type="number" value="1200"></label>
+      <label>Your pay per hour ($)<input id="mypay" type="number" value="30"></label>
+      <label>Helper pay per hour ($)<input id="helperpay" type="number" value="20"></label>
+      <label>Payroll add on helpers (%)<input id="burden" type="number" value="15"></label>
+      <label>Profit you want (%)<input id="margin" type="number" value="35"></label>
+    </div>
+    <p class="note">Overhead is truck, insurance, gas, phone, software, tools: everything you pay whether you work or not. You told us about $15K a year and 1,200 billable hours on Dec 11. Payroll add covers taxes and workers' comp on helpers; 15% is an estimate, ask your accountant.</p>
+  </div>
+  <div class="big">
+    <div class="stat"><div class="k">Overhead per hour</div><div class="v" id="o_ohr"></div><div class="s">rides on every hour you work</div></div>
+    <div class="stat"><div class="k">Your true cost per hour</div><div class="v" id="o_mycost"></div><div class="s">your pay + overhead</div></div>
+    <div class="stat"><div class="k">Each helper costs</div><div class="v" id="o_hcost"></div><div class="s">per hour, with payroll add</div></div>
+    <div class="stat hero"><div class="k">Charge at least</div><div class="v" id="o_min"></div><div class="s">per hour, solo, at your profit goal</div></div>
+  </div>
+  <div class="say"><b>What this means:</b> <span id="o_say"></span></div>
+</section>
+
+<!-- PRICE A JOB -->
+<section id="job">
+  <h2>Price any job</h2>
+  <p class="lead">Sod, sprinklers, lighting, hardscape. Put in the time and materials, get the price.</p>
+  <div class="card"><h3>The job</h3>
+    <div class="grid">
+      <label>People on the job (incl. you)<input id="j_crew" type="number" value="2"></label>
+      <label>Hours on site<input id="j_hrs" type="number" value="8"></label>
+      <label>Drive time, round trip (hrs)<input id="j_drive" type="number" value="1"></label>
+      <label>Materials you buy ($)<input id="j_mat" type="number" value="1200"></label>
+      <label>Markup on materials (%)<input id="j_mu" type="number" value="20"></label>
+    </div>
+  </div>
+  <div class="big">
+    <div class="stat"><div class="k">Labor cost</div><div class="v" id="j_lab"></div><div class="s" id="j_lab_s"></div></div>
+    <div class="stat"><div class="k">Overhead</div><div class="v" id="j_oh"></div><div class="s">hours you're on the clock</div></div>
+    <div class="stat"><div class="k">Your total cost</div><div class="v" id="j_cost"></div><div class="s">your pay, crew, overhead, materials</div></div>
+    <div class="stat hero"><div class="k">Quote this</div><div class="v" id="j_price"></div><div class="s" id="j_price_s"></div></div>
+  </div>
+  <div class="say"><b>What this means:</b> <span id="j_say"></span></div>
+</section>
+
+<!-- SNOW HOUSES -->
+<section id="snow">
+  <h2>Snow: houses</h2>
+  <p class="lead">Price by driveway size. Walkway to the door is included. Only add extra for a long sidewalk along the street.</p>
+  <div class="card"><h3>Your setup</h3>
+    <div class="grid">
+      <label>Drive between houses (min)<input id="s_drive" type="number" value="10"></label>
+      <label>Gas per stop ($)<input id="s_gas" type="number" value="2"></label>
+      <label>Package: how many pushes<input id="s_pk" type="number" value="5"></label>
+      <label>Package discount (%)<input id="s_disc" type="number" value="10"></label>
+      <label>Snows this winter (guess)<input id="s_storms" type="number" value="4"></label>
+    </div>
+    <p class="note">Boise averages about 20 inches of snow a year, mostly December to February. How many of those storms hit your 2-inch trigger is a guess until we track a winter.</p>
+  </div>
+  <div class="card"><h3>Price per push</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Driveway</th><th class="n">Min at house</th><th class="n">Price</th><th class="n">Your cost</th><th class="n">Profit</th><th class="n">Profit / hr</th></tr></thead><tbody id="s_rows"></tbody></table></div>
+    <p class="note">Edit the minutes and prices right in the table. Time your first few driveways and fix the minutes.</p>
+  </div>
+  <div class="card"><h3>Package (no refunds)</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Driveway</th><th class="n">Package price</th><th class="n">If every push is used</th><th class="n" id="s_th_storm">If it snows 4x</th></tr></thead><tbody id="s_pkrows"></tbody></table></div>
+    <p class="note">Storms past the package are billed at the normal per-push price.</p>
+  </div>
+  <div class="say"><b>What this means:</b> <span id="s_say"></span></div>
+</section>
+
+<!-- SNOW HOA -->
+<section id="hoa">
+  <h2>Snow: HOA</h2>
+  <p class="lead">Set up for Village Bungalows. Change the numbers for the next HOA. Blowers only, no salt (your insurance).</p>
+  <div class="card"><h3>The property</h3>
+    <div class="grid">
+      <label>Sidewalk, linear ft<input id="h_lf" type="number" value="6141"></label>
+      <label>Ft per person per hour<input id="h_rate" type="number" value="900"></label>
+      <label>Crew (incl. you)<input id="h_crew" type="number" value="3"></label>
+      <label>Start time<input id="h_start" type="time" value="06:30"></label>
+      <label>Shared driveways<input id="h_sd" type="number" value="4"></label>
+      <label>Sq ft each shared drive<input id="h_sdsq" type="number" value="4500"></label>
+      <label>Resident driveways<input id="h_rd" type="number" value="55"></label>
+      <label>Min per resident drive<input id="h_rdmin" type="number" value="10"></label>
+    </div>
+  </div>
+  <div class="card"><h3>Your prices</h3>
+    <div class="grid">
+      <label>Sidewalks + park, per push ($)<input id="h_p1" type="number" value="850"></label>
+      <label>Each shared driveway ($)<input id="h_p2" type="number" value="175"></label>
+      <label>Each resident driveway ($)<input id="h_p3" type="number" value="30"></label>
+      <label>What they buy<select id="h_buy"><option value="1">Sidewalks only</option><option value="2">Sidewalks + shared driveways</option><option value="3">Everything</option></select></label>
+    </div>
+  </div>
+  <div class="big">
+    <div class="stat"><div class="k">Each storm brings in</div><div class="v" id="h_rev"></div></div>
+    <div class="stat"><div class="k">Crew time</div><div class="v" id="h_wall"></div><div class="s" id="h_done"></div></div>
+    <div class="stat"><div class="k">Crew + overhead</div><div class="v" id="h_cost"></div><div class="s">per storm</div></div>
+    <div class="stat hero"><div class="k">Profit per storm</div><div class="v" id="h_keep"></div><div class="s" id="h_keep_s"></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>The whole winter</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Winter</th><th class="n">They pay</th><th class="n">Your profit</th></tr></thead><tbody id="h_rows"></tbody></table></div>
+  </div>
+  <div class="say"><b>What this means:</b> <span id="h_say"></span></div>
+</section>
+
+<!-- KPIs -->
+<section id="kpi">
+  <h2>Your KPIs</h2>
+  <p class="lead">This is where your real results land, explained. It fills in as the HQ goes live.</p>
+  <div class="card"><h3>Coming to this page <span class="pill">at go-live, Jan 16</span></h3>
+    <ul class="soon">
+      <li><b>Leads by source:</b> Google, website, Angi, referrals. Which one actually brings jobs, and what Angi costs you per job.</li>
+      <li><b>How fast you call back:</b> the faster, the more you close.</li>
+      <li><b>Booked and closed:</b> quotes sent, quotes won, your win rate.</li>
+      <li><b>Revenue per hour worked:</b> the number that tells you if your prices are right, job by job (from Jobber job costing).</li>
+      <li><b>Snow season:</b> pushes done, time per driveway, what you kept. That's how we tighten the snow prices.</li>
+    </ul>
+    <p class="note">Until then, the calculators on the other tabs run on the numbers you've given us. Track every snow job (size, time on site, price) so this tab has real data from day one.</p>
+  </div>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=v=>(v<0?'-':'')+'$'+Math.round(Math.abs(v)).toLocaleString();
+const money2=v=>'$'+(Math.round(v*100)/100).toFixed(2);
+const n=id=>parseFloat($(id).value)||0;
+const KEY='crhq_v1';
+const tiers=[{name:'Small / 1-car',min:10,price:40},{name:'Standard 2-car',min:15,price:50},{name:'Big or long',min:20,price:60}];
+function save(){try{const d={};document.querySelectorAll('input,select').forEach(e=>{if(e.id)d[e.id]=e.value});d._t=tiers;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;Object.keys(d).forEach(k=>{if(k==='_t'){d._t.forEach((t,i)=>{if(tiers[i])Object.assign(tiers[i],t)})}else if($(k))$(k).value=d[k]})}catch(e){}}
+function base(){const ohr=n('overhead')/Math.max(1,n('billhrs'));const my=n('mypay')+ohr;const h=n('helperpay')*(1+n('burden')/100);const m=Math.min(n('margin'),90)/100;return{ohr,my,h,m}}
+function calc(){
+  const b=base();
+  // hour
+  $('o_ohr').textContent=money2(b.ohr);$('o_mycost').textContent=money2(b.my);$('o_hcost').textContent=money2(b.h);
+  const minRate=b.my/(1-b.m);$('o_min').textContent=money(minRate);
+  $('o_say').textContent=`Every hour you work costs you ${money2(b.my)} before you make a dime (${money(n('mypay'))} for you plus ${money2(b.ohr)} of overhead). To hit ${Math.round(b.m*100)}% profit working alone, every job has to bring in at least ${money(minRate)} per hour you're there. Each helper adds ${money2(b.h)} an hour, so a crew of 2 needs about ${money((b.my+b.h)/(1-b.m))} an hour.`;
+  // job
+  const crew=Math.max(1,n('j_crew')),hrs=n('j_hrs')+n('j_drive');
+  const lab=hrs*(n('mypay')+(crew-1)*b.h), oh=hrs*b.ohr, mat=n('j_mat');
+  const cost=lab+oh+mat;
+  const price=(lab+oh)/(1-b.m)+mat*(1+n('j_mu')/100);
+  $('j_lab').textContent=money(lab);$('j_lab_s').textContent=`${crew} ${crew>1?'people':'person'} x ${hrs} hrs`;
+  $('j_oh').textContent=money(oh);$('j_cost').textContent=money(cost);$('j_price').textContent=money(price);
+  $('j_price_s').textContent=`${money(price-cost)} profit`;
+  $('j_say').textContent=`This job costs you ${money(cost)} to do. Quote ${money(price)} and the business makes ${money(price-cost)} profit on top of your pay, about ${money((price-cost)/Math.max(1,hrs))} for every hour you're on it, drive included. If you quote less than ${money(cost)} you're paying to work. Drive time counts: it's your hour too.`;
+  // snow houses
+  const drive=n('s_drive'),gas=n('s_gas'),pk=Math.max(1,n('s_pk')),disc=n('s_disc')/100,storms=n('s_storms');
+  $('s_th_storm').textContent=`If it snows ${storms}x`;
+  let rows='',pkrows='',std=null;
+  tiers.forEach((t,i)=>{const c=(t.min+drive)/60*b.my+gas;const keep=t.price-c;const ph=keep/((t.min+drive)/60);
+    rows+=`<tr><td>${t.name}</td><td class="n"><input data-i="${i}" data-f="min" type="number" value="${t.min}" style="width:56px;padding:6px"></td><td class="n"><input data-i="${i}" data-f="price" type="number" value="${t.price}" style="width:64px;padding:6px"></td><td class="n">${money(c)}</td><td class="n ${keep>=0?'pos':'neg'}">${money(keep)}</td><td class="n">${money(ph)}</td></tr>`;
+    const pp=t.price*pk*(1-disc);const all=pp-pk*c;const used=Math.min(storms,pk);const extra=Math.max(0,storms-pk);const some=pp-used*c+extra*(t.price-c);
+    pkrows+=`<tr><td>${t.name}</td><td class="n"><b>${money(pp)}</b></td><td class="n ${all>=0?'pos':'neg'}">${money(all)} profit</td><td class="n ${some>=0?'pos':'neg'}">${money(some)} profit</td></tr>`;
+    if(i===1)std={c,keep,pp,all};});
+  $('s_rows').innerHTML=rows;$('s_pkrows').innerHTML=pkrows;
+  document.querySelectorAll('#s_rows input').forEach(e=>e.addEventListener('change',ev=>{tiers[+ev.target.dataset.i][ev.target.dataset.f]=parseFloat(ev.target.value)||0;calc();save()}));
+  $('s_say').textContent=`A standard 2-car push costs you about ${money(std.c)} (time at the house, the drive to the next one, gas, overhead). At ${money(tiers[1].price)} that's ${money(std.keep)} profit each, after paying yourself. The ${pk}-push package at ${money(std.pp)} still makes ${money(std.all)} profit even if they use every push, and more if it snows less. Stack houses on the same streets: every minute you cut from driving is profit.`;
+  // hoa
+  const crewH=Math.max(1,n('h_crew')),buy=+$('h_buy').value;
+  let ph=n('h_lf')/Math.max(1,n('h_rate'))+0.5*crewH, rev=n('h_p1');
+  if(buy>=2){ph+=n('h_sd')*n('h_sdsq')/2500;rev+=n('h_sd')*n('h_p2')}
+  if(buy>=3){ph+=n('h_rd')*n('h_rdmin')/60;rev+=n('h_rd')*n('h_p3')}
+  const wall=ph/crewH;
+  const hc=wall*(n('mypay')+(crewH-1)*b.h+b.ohr);const keep=rev-hc;
+  const [sh,sm]=($('h_start').value||'06:30').split(':').map(Number);const fin=new Date(2000,0,1,sh,sm+Math.round(wall*60));
+  $('h_rev').textContent=money(rev);$('h_wall').textContent=wall.toFixed(1)+' hrs';$('h_done').textContent='done around '+fin.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  $('h_cost').textContent=money(hc);$('h_keep').textContent=money(keep);$('h_keep_s').textContent=`after paying yourself and the crew`;
+  let hr='';[['Light (4 storms)',4],['Normal (7 storms)',7],['Heavy (12 storms)',12]].forEach(([l,s])=>{hr+=`<tr><td>${l}</td><td class="n">${money(rev*s)}</td><td class="n pos">${money(keep*s)}</td></tr>`});$('h_rows').innerHTML=hr;
+  $('h_say').textContent=`Each storm brings in ${money(rev)}. After paying yourself, ${crewH-1} helper${crewH-1===1?'':'s'} and your overhead (${money(hc)}), the business keeps ${money(keep)} profit. ${fin.getHours()>=12?'That runs past noon: add a person, or sell sidewalks first and driveways later.':'Walks are clear before most people head out.'} Speeds are estimates: time the first storm and fix the ft-per-hour number.`;
+}
+document.querySelectorAll('#tabs button').forEach(bt=>bt.addEventListener('click',()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===bt));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===bt.dataset.t));window.scrollTo(0,0)}));
+load();
+document.querySelectorAll('main input,main select').forEach(e=>{if(e.id)e.addEventListener('input',()=>{calc();save()})});
+calc();
+</script>
+</body>
+</html>
